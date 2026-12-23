@@ -14,6 +14,7 @@
     rel="stylesheet" />
 
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="winter.css" />
 </head>
 
 <body>
@@ -25,6 +26,10 @@
   <!-- SVG trái tim dùng chung -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <defs>
+      <linearGradient id="gIce" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#8fd6fa" />
+        <stop offset="1" stop-color="#2f86d6" />
+      </linearGradient>
       <linearGradient id="gHeart" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stop-color="#ff9ab9" />
         <stop offset="1" stop-color="#ff5c92" />
@@ -77,6 +82,11 @@
               <div class="tcell"><b data-u="hours">00</b><span>giờ</span></div>
               <div class="tcell"><b data-u="minutes">00</b><span>phút</span></div>
               <div class="tcell tcell--sec"><b data-u="seconds">00</b><span>giây</span></div>
+            </div>
+
+            <span class="time-card__since">từ 19 . 11 . 2025 ♡</span>
+          </div>
+
           <!-- Lõi trái tim: nhận năng lượng từ các trái tim bay lên -->
           <div class="core" id="core" aria-hidden="true">
             <i class="core__ring"></i>
@@ -490,12 +500,56 @@
       <button class="replay" id="replayBtn" type="button">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M12 5V2L7 6.5 12 11V8a5 5 0 1 1-5 5H5a7 7 0 1 0 7-8z" /></svg>
-        Xem lại từ đầu
+        Còn tiếp… vào mùa đông ❄
       </button>
+    </section>
+
+    <!-- ============ TRANG 6: CHÚNG TA VÀO MÙA ĐÔNG ============ -->
+    <section class="scene" id="scene-winter" data-scene="winter" aria-hidden="true">
+      <canvas class="wcanvas" id="iceCanvas" aria-label="Trái tim tinh thể băng đang xoay"></canvas>
+      <h2 class="wtitle">Chúng ta vào mùa đông.</h2>
+      <button class="nav-heart" type="button" data-next="aurora" aria-label="Ngắm cực quang">
+        <svg viewBox="0 0 100 90" aria-hidden="true"><use href="#heart" fill="url(#gIce)" /></svg>
+      </button>
+    </section>
+
+    <!-- ============ TRANG 7: CỰC QUANG (lời ước sửa trong winter.js) ============ -->
+    <section class="scene" id="scene-aurora" data-scene="aurora" aria-hidden="true">
+      <canvas class="wcanvas" id="auroraCanvas" aria-hidden="true"></canvas>
+      <h2 class="wtitle">Điều ước của tụi mình</h2>
+      <div id="wishStars"></div>
+      <p class="wcount" id="wishCount" aria-live="polite">Chạm vào từng ngôi sao ✦</p>
+      <div class="wishcard" id="wishCard" aria-live="polite"><b id="wishTitle"></b><p id="wishText"></p><small>chạm để đóng</small></div>
+      <button class="nav-heart" type="button" data-next="gift" aria-label="Mở quà Giáng sinh">
+        <svg viewBox="0 0 100 90" aria-hidden="true"><use href="#heart" fill="url(#gIce)" /></svg>
+      </button>
+    </section>
+
+    <!-- ============ TRANG 8: HỘP QUÀ GIÁNG SINH ============ -->
+    <section class="scene" id="scene-gift" data-scene="gift" aria-hidden="true">
+      <canvas class="wcanvas" id="giftCanvas" aria-hidden="true"></canvas>
+      <h2 class="wtitle">Quà Giáng sinh của em</h2>
+      <div id="flyers"></div>
+      <button class="giftbox" id="giftBox" type="button" aria-label="Mở hộp quà">
+        <svg viewBox="0 0 200 180" aria-hidden="true">
+          <rect x="28" y="78" width="144" height="100" rx="12" fill="#3f86c9" />
+          <rect x="88" y="78" width="24" height="100" fill="#f4fbff" />
+          <g class="lid">
+            <rect x="18" y="54" width="164" height="34" rx="10" fill="#5aa6e3" />
+            <rect x="86" y="54" width="28" height="34" fill="#f4fbff" />
+            <path d="M100 54C66 6 36 34 64 50Z M100 54C134 6 164 34 136 50Z" fill="#f4fbff" stroke="#bfe0f8" stroke-width="3" />
+            <circle cx="100" cy="52" r="10" fill="#ff8fb4" />
+          </g>
+        </svg>
+      </button>
+      <p class="ghint">Chạm vào hộp quà nha ❄</p>
+      <button class="greplay" id="giftReplay" type="button">Xem lại từ đầu</button>
+      <div class="zoom" id="zoom" role="dialog" aria-label="Ảnh phóng to"><img id="zoomImg" alt="Ảnh kỷ niệm phóng to" /><p id="zoomNote"></p></div>
     </section>
 
   </main>
 
+  <script src="winter.js"></script>
   <script src="script.js"></script>
 </body>
 

@@ -1351,6 +1351,9 @@
     tree:    $('#scene-tree'),
     letter:  $('#scene-letter'),
     final:   $('#scene-final'),
+    winter:  $('#scene-winter'),
+    aurora:  $('#scene-aurora'),
+    gift:    $('#scene-gift'),
   };
   const bigHeart = $('#startBtn');
   let current = 'welcome';
@@ -1380,6 +1383,18 @@
     final: {
       enter() { fx.setMode('off'); finale.start(); },
       leave() { finale.stop(); },
+    },
+    winter: {
+      enter() { fx.setMode('off'); window.Winter.winter.enter(); },
+      leave() { window.Winter.winter.leave(); },
+    },
+    aurora: {
+      enter() { fx.setMode('off'); window.Winter.aurora.enter(); },
+      leave() { window.Winter.aurora.leave(); },
+    },
+    gift: {
+      enter() { fx.setMode('off'); window.Winter.gift.enter(); },
+      leave() { window.Winter.gift.leave(); },
     },
   };
 
@@ -1424,7 +1439,8 @@
     });
   });
 
-  $('#replayBtn').addEventListener('click', () => go('welcome'));
+  $('#replayBtn').addEventListener('click', () => go('winter'));
+  $('#giftReplay').addEventListener('click', () => go('welcome'));
 
   /* khởi động */
   scenes.welcome.classList.add('play');

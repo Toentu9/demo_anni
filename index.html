@@ -59,16 +59,24 @@
         <h2 class="time-title" id="timeTitle">Our Time Together</h2>
 
         <div class="time-panel" id="timePanel">
-          <!-- ✏️ ĐỔI NGÀY BẮT ĐẦU Ở script.js: const START_DATE = new Date(2025, 10, 19) -->
-          <div class="time-grid" id="timeGrid" role="timer" aria-label="Thời gian bên nhau">
-            <div class="tcell" id="cellYears" hidden><b data-u="years">0</b><span>năm</span></div>
-            <div class="tcell"><b data-u="months">0</b><span>tháng</span></div>
-            <div class="tcell"><b data-u="days">0</b><span>ngày</span></div>
-            <div class="tcell"><b data-u="hours">00</b><span>giờ</span></div>
-            <div class="tcell"><b data-u="minutes">00</b><span>phút</span></div>
-            <div class="tcell tcell--sec"><b data-u="seconds">00</b><span>giây</span></div>
-          </div>
+          <!-- ✏️ ĐỔI NGÀY BẮT ĐẦU: sửa START_DATE trong script.js VÀ dòng "từ 19 . 11 . 2025" bên dưới -->
+          <div class="time-card">
+            <span class="time-card__tag">Mình đã bên nhau</span>
 
+            <p class="time-hero" id="timeNote">
+              <svg viewBox="0 0 100 90" aria-hidden="true"><use href="#heart" fill="url(#gHeart)" /></svg>
+              <b id="totalDays">0</b>
+              <span>ngày</span>
+              <svg viewBox="0 0 100 90" aria-hidden="true"><use href="#heart" fill="url(#gHeart)" /></svg>
+            </p>
+
+            <div class="time-grid" id="timeGrid" role="timer" aria-label="Thời gian bên nhau">
+              <div class="tcell" id="cellYears" hidden><b data-u="years">0</b><span>năm</span></div>
+              <div class="tcell"><b data-u="months">0</b><span>tháng</span></div>
+              <div class="tcell"><b data-u="days">0</b><span>ngày</span></div>
+              <div class="tcell"><b data-u="hours">00</b><span>giờ</span></div>
+              <div class="tcell"><b data-u="minutes">00</b><span>phút</span></div>
+              <div class="tcell tcell--sec"><b data-u="seconds">00</b><span>giây</span></div>
           <!-- Lõi trái tim: nhận năng lượng từ các trái tim bay lên -->
           <div class="core" id="core" aria-hidden="true">
             <i class="core__ring"></i>
@@ -76,8 +84,6 @@
               <use href="#heart" fill="url(#gHeart)" /></svg>
           </div>
         </div>
-
-        <p class="time-note" id="timeNote"><span id="totalDays">0</span> ngày bên nhau ♡</p>
       </header>
 
       <div class="time-stage">

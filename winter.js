@@ -76,54 +76,121 @@ window.Winter = (() => {
   const snowBlue = sprite('#8ec5ee', true);
   let pts = [], snowA = [];
 
-  // bất phương trình trái tim: (x² + y² − 1)³ − x²y³ ≤ 0
-  const inHeart = (x, y) => (x * x + y * y - 1) ** 3 - x * x * y * y * y <= 0;
-  const RIM = Array.from({ length: 721 }, (_, i) => {       // bán kính mép tim theo từng góc
-    const a = i / 720 * Math.PI * 2;
-    let lo = 0, hi = 1.7;
-    for (let n = 0; n < 18; n++) { const m = (lo + hi) / 2; if (inHeart(Math.cos(a) * m, Math.sin(a) * m)) lo = m; else hi = m; }
-    return lo;
+  /* Trái tim 3D: đường viền tim chuẩn, phồng ra hai mặt như chiếc gối */
+  const shades = ['#0b3f8c', '#1660bd', '#2a82d8', '#4fb0ee', '#8ed6ff'].map((c) => sprite(c, false));
+  const outline = (u) => ({                     // u chạy 0…2π quanh mép tim
+    x: Math.sin(u) ** 3 * 1.12,
+    y: (13 * Math.cos(u) - 5 * Math.cos(2 * u) - 2 * Math.cos(3 * u) - Math.cos(4 * u) + 2.5) / 14.3,
   });
+  const ring = Array.from({ length: 1440 }, (_, i) => {     // bán kính mép tim theo góc, để rải hạt đều
+    const o = outline(i / 1440 * Math.PI * 2);
+    return { a: Math.atan2(o.y, o.x), r: Math.hypot(o.x, o.y) };
+  }).sort((m, n) => m.a - n.a);
+  const inside = () => {
+    const a = rand(-Math.PI, Math.PI), r = (ring.find((q) => q.a >= a) || ring[0]).r;
+    return { x: Math.cos(a) * r, y: Math.sin(a) * r };
+  };
   function buildHeart() {
-    pts = Array.from({ length: 1700 }, (_, i) => {
-      const edge = i < 750;
-      const k = edge ? rand(.94, 1.03) : Math.sqrt(Math.random()) * .96;
-      const thick = .34 * Math.sqrt(Math.max(0, 1 - k * k)) + .03;
-      const big = Math.random() < .05;
+    pts = Array.from({ length: 3000 }, (_, i) => {
+      const edge = i < 800;                     // mép tim dày hạt cho rõ dáng
+      const o = edge ? outline(i / 800 * Math.PI * 2) : inside();
+      const k = edge ? rand(.975, 1.01) : Math.sqrt(Math.random());
+      const side = Math.random() < .5 ? -1 : 1, h = Math.sqrt(Math.max(0, 1 - k * k));
+      const len = Math.hypot(o.x * k, o.y * k, h * 1.4) || 1;
       return {
-        a: rand(0, Math.PI * 2), k, z: rand(-thick, thick), flow: edge ? rand(.12, .28) : rand(.02, .07),
-        s: edge ? rand(3, 6.5) : rand(2, 5), p: rand(0, 7), big,
-        img: big ? crystals[i % 2] : ice[edge ? (Math.random() * 2) | 0 : (Math.random() * 4) | 0],
+        x: o.x * k, y: o.y * k, z: side * .5 * h,           // .5 = độ phồng của tim
+        nx: o.x * k / len, ny: o.y * k / len, nz: side * h * 1.4 / len,
+        edge, s: edge ? rand(2.6, 4.4) : rand(2.2, 4.2), p: rand(0, 7), big: !edge && Math.random() < .015,
       };
     });
   }
-  function place(p, t) {                        // các hạt trôi vòng quanh bên trong dáng tim
-    const a = (p.a + t * p.flow) % (Math.PI * 2);
-    const r = RIM[Math.round(a / (Math.PI * 2) * 720)] * p.k;
-    return { x: Math.cos(a) * r, y: Math.sin(a) * r };
-  }
   const heartPainter = painter($('#iceCanvas'),
-    (W, H) => { if (!pts.length) buildHeart(); snowA = makeSnow(W, H, Math.round(W / 16)); },
+    (W, H) => { if (!pts.length) buildHeart(); snowA = makeSnow(W, H, Math.round(W / 22)); },
     (g, t, W, H) => {
       drawSnow(g, snowA, snowBlue, t, W, H);
       const R = Math.min(W * .34, H * .23), cx = W / 2, cy = H * .53;
-      const a = Math.sin(t * .7) * .7, ca = Math.cos(a), sa = Math.sin(a), beat = 1 + Math.sin(t * 2.2) * .018;
-      pts.map((p) => { const q = place(p, t); return { p, y: q.y, x: q.x * ca + p.z * sa, z: -q.x * sa + p.z * ca }; })
+      const spin = t * .8, a = spin - .42 * Math.sin(2 * spin);      // xoay đủ 360°, chậm lại ở mặt chính; .8 = tốc độ
+      const ca = Math.cos(a), sa = Math.sin(a), beat = 1 + Math.sin(t * 2.2) * .02;
+      const glow = g.createRadialGradient(cx, cy, 0, cx, cy, R * 1.9);
+      glow.addColorStop(0, 'rgba(110,190,250,.34)'); glow.addColorStop(1, 'rgba(110,190,250,0)');
+      g.fillStyle = glow; g.fillRect(cx - R * 2, cy - R * 2, R * 4, R * 4);
+      pts.map((p) => ({ p, x: p.x * ca + p.z * sa, z: -p.x * sa + p.z * ca, nx: p.nx * ca + p.nz * sa, nz: -p.nx * sa + p.nz * ca }))
         .sort((m, n) => m.z - n.z)
-        .forEach(({ p, x, y, z }) => {
-          const k = 3 / (3 - z), r = p.s * k * (p.big ? 2.1 : 1) * (R / 190 + .25);
-          g.globalAlpha = Math.min(1, Math.max(.25, .72 + z * .35 + Math.sin(t * 3 + p.p) * .2));
-          g.drawImage(p.img, cx + x * R * k * beat - r, cy - y * R * k * beat - r, r * 2, r * 2);
+        .forEach(({ p, x, z, nx, nz }) => {
+          const k = 3.6 / (3.6 - z), px = cx + x * R * k * beat, py = cy - p.y * R * k * beat;
+          const front = nz > 0, lit = Math.max(0, -.45 * nx + .6 * p.ny + .66 * nz);      // ánh sáng từ trên bên trái
+          let tone = p.edge ? 1 : lit > .88 ? 4 : lit > .66 ? 3 : lit > .4 ? 2 : 1;
+          if (!p.edge && Math.abs(nz) < .3) tone = 0;
+          const tw = Math.sin(t * 3 + p.p);
+          if (tw > .96) tone = 4;
+          const r = p.s * k * (R / 190 + .28) * (p.big ? 2.6 : 1);
+          g.globalAlpha = p.edge ? .95 : front ? .95 : .16;
+          g.drawImage(p.big ? crystals[tone % 2] : shades[tone], px - r, py - r, r * 2, r * 2);
         });
-      g.globalAlpha = .9;
-      for (let i = 0; i < 14; i++) {            // vành tinh thể băng quay quanh tim
-        const b = t * .45 + i * Math.PI * 2 / 14, z = Math.sin(b), r = 6 + z * 3;
-        const x = cx + Math.cos(b) * R * 1.45, y = cy + R * .1 + z * R * .34;
-        g.globalAlpha = .45 + (z + 1) * .27;
-        g.drawImage(crystals[i % 2], x - r, y - r, r * 2, r * 2);
-      }
       g.globalAlpha = 1;
     });
+
+  /* ---------- TINH THỂ BĂNG RƠI, CHẠM THÌ VỠ + VỆT BĂNG THEO NGÓN TAY ---------- */
+  function touchFx(scene) {
+    const cv = document.createElement('canvas');
+    cv.setAttribute('aria-hidden', 'true');
+    cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5';
+    scene.appendChild(cv);
+    scene.style.touchAction = 'none';           // để vuốt không bị trình duyệt giành mất
+    let falling = [], bits = [], before = 0, last = null;
+    const fresh = (W, H, anywhere) => ({ x: rand(20, W - 20), y: anywhere ? rand(0, H * .8) : rand(-120, -30), r: rand(13, 23), v: rand(35, 80), p: rand(0, 7), spin: rand(-1, 1) });
+    function add(x, y, vx, vy, r, life, g, flake) {
+      if (bits.length > 420) bits.shift();
+      bits.push({ x, y, vx, vy, r, life, max: life, g, img: flake ? crystals[(Math.random() * 2) | 0] : ice[(Math.random() * 4) | 0], a: rand(0, 7) });
+    }
+    function shatter(f, i, W, H) {
+      for (let n = 0; n < 26; n++) {
+        const a = rand(0, Math.PI * 2), sp = rand(40, 210);
+        add(f.x, f.y, Math.cos(a) * sp, Math.sin(a) * sp - 40, rand(2.5, 7), rand(.7, 1.4), 220, n % 5 === 0);
+      }
+      falling[i] = fresh(W, H);
+    }
+    function hit(x, y) {
+      falling.forEach((f, i) => { if (Math.hypot(f.x - x, f.y - y) < f.r + 22) shatter(f, i, cv.clientWidth, cv.clientHeight); });
+    }
+    function point(e) { const b = cv.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; }
+    function trail(x, y) { add(x + rand(-8, 8), y + rand(-8, 8), rand(-25, 25), rand(-10, 45), rand(6, 13), rand(.5, 1), 60, Math.random() < .7); }
+    scene.addEventListener('pointerdown', (e) => {
+      last = point(e); hit(last.x, last.y);
+      for (let n = 0; n < 6; n++) trail(last.x, last.y);
+    });
+    scene.addEventListener('pointermove', (e) => {
+      const p = point(e);
+      if (last) {
+        const n = Math.min(12, Math.ceil(Math.hypot(p.x - last.x, p.y - last.y) / 12));
+        for (let i = 1; i <= n; i++) { const x = lerp(last.x, p.x, i / n), y = lerp(last.y, p.y, i / n); trail(x, y); hit(x, y); }
+      }
+      last = p;
+    });
+    const lift = () => { last = null; };
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((n) => scene.addEventListener(n, lift));
+
+    const paint = painter(cv,
+      (W, H) => { falling = Array.from({ length: Math.max(8, Math.round(W / 90)) }, () => fresh(W, H, true)); },
+      (g, t, W, H) => {
+        const dt = Math.min(.05, t - before || 0); before = t;
+        falling.forEach((f, i) => {
+          f.y += f.v * dt;
+          if (f.y > H + 30) { falling[i] = fresh(W, H); return; }
+          g.save(); g.translate(f.x + Math.sin(t + f.p) * 3, f.y); g.rotate(t * f.spin);
+          g.drawImage(crystals[0], -f.r, -f.r, f.r * 2, f.r * 2); g.restore();
+        });
+        bits = bits.filter((b) => (b.life -= dt) > 0);
+        bits.forEach((b) => {
+          b.vy += b.g * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+          g.globalAlpha = b.life / b.max;
+          g.drawImage(b.img, b.x - b.r, b.y - b.r, b.r * 2, b.r * 2);
+        });
+        g.globalAlpha = 1;
+      });
+    return { start() { bits = []; before = 0; last = null; paint.start(); }, stop() { paint.stop(); } };
+  }
+  const lerp = (a, b, t) => a + (b - a) * t;
 
   /* ---------- 2) CỰC QUANG + NGÔI SAO ƯỚC ---------- */
   let stars = [], snowB = [];
@@ -212,13 +279,15 @@ window.Winter = (() => {
     setTimeout(() => { if (!gift.classList.contains('open')) return; launch(); timer = setInterval(launch, 1700); }, 450);
   });
 
+  const winterFx = touchFx($('#scene-winter')), giftFx = touchFx(gift);
+
   /* ---------- giao tiếp với script.js ---------- */
   const showNav = (id, ms) => setTimeout(() => $(`#${id} .nav-heart`).classList.add('show'), ms);
   let winterT = 0, auroraT = 0;
   return {
     winter: {
-      enter() { heartPainter.start(); winterT = showNav('scene-winter', 2500); },
-      leave() { heartPainter.stop(); clearTimeout(winterT); $('#scene-winter .nav-heart').classList.remove('show'); },
+      enter() { heartPainter.start(); winterFx.start(); winterT = showNav('scene-winter', 2500); },
+      leave() { heartPainter.stop(); winterFx.stop(); clearTimeout(winterT); $('#scene-winter .nav-heart').classList.remove('show'); },
     },
     aurora: {
       enter() { auroraPainter.start(); auroraT = showNav('scene-aurora', 4000); },
@@ -229,8 +298,8 @@ window.Winter = (() => {
       },
     },
     gift: {
-      enter() { giftPainter.start(); },
-      leave() { giftPainter.stop(); clearInterval(timer); next = 0; flyers.textContent = ''; zoom.classList.remove('show'); gift.classList.remove('open'); },
+      enter() { giftPainter.start(); giftFx.start(); },
+      leave() { giftPainter.stop(); giftFx.stop(); clearInterval(timer); next = 0; flyers.textContent = ''; zoom.classList.remove('show'); gift.classList.remove('open'); },
     },
   };
 })();

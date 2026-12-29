@@ -46,24 +46,3 @@
 #scene-gift.open .giftbox svg { animation: none; }
 .ghint { position: absolute; left: 0; right: 0; bottom: 11vh; margin: 0; text-align: center; color: #3f6f9f; letter-spacing: .08em; }
 #scene-gift.open .ghint { opacity: 0; }
-
-#flyers { position: absolute; inset: 17vh 0 0 0; -webkit-mask-image: linear-gradient(transparent, #000 18%); mask-image: linear-gradient(transparent, #000 18%); overflow: hidden; pointer-events: none; z-index: 2; }
-.flyer {
-  position: absolute; left: 50%; bottom: 17vh; width: clamp(108px, 22vh, 180px); padding: 6px 6px 8px;
-  border: 0; border-radius: 12px; background: #fff; box-shadow: 0 12px 26px rgba(40, 90, 150, .28);
-  cursor: pointer; pointer-events: auto; opacity: 0;
-}
-.flyer img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 8px; }
-.flyer span { display: block; margin-top: 6px; font: 700 clamp(14px, 2.2vh, 17px)/1.25 "Dancing Script", cursive; color: #1f5f9e; }
-.zoom {
-  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
-  background: rgba(10, 30, 60, .8); opacity: 0; visibility: hidden; transition: .3s; z-index: 7; cursor: pointer;
-}
-.zoom.show { opacity: 1; visibility: visible; }
-.zoom img { max-width: 90vw; max-height: 72vh; border-radius: 14px; border: 6px solid #fff; }
-.zoom p { margin: 0; padding: 0 16px; text-align: center; color: #fff; font: 700 28px "Dancing Script", cursive; }
-.greplay {
-  position: absolute; right: 14px; bottom: 14px; z-index: 4; padding: 9px 16px; border-radius: 999px; cursor: pointer;
-  border: 1px solid #a9d2f2; background: rgba(255, 255, 255, .85); color: #1f5f9e; font: inherit; font-size: 13px;
-}
-@media (prefers-reduced-motion: reduce) { .wstar, .giftbox svg { animation: none; } }
